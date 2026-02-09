@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Controller - WiFi Control</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='camera_gallery.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">📱</div>
+                    <h1>Phone Controller</h1>
+                </div>
+                <div class="status-bar">
+                    <div class="status-item">
+                        <span class="status-label">Status:</span>
+                        <span class="status-value" id="connection-status">Disconnected</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Battery:</span>
+                        <span class="status-value" id="battery-status">N/A</span>
+                    </div>
+                    <button class="btn btn-primary" id="connect-btn" onclick="showConnectDialog()">
+                        Connect Phone
+                    </button>
+                    <button class="btn btn-danger" id="disconnect-btn" onclick="disconnect()" style="display: none;">
+                        Disconnect
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('messages')">
+                    <span class="tab-icon">💬</span> Messages
+                </button>
+                <button class="tab" onclick="showTab('calls')">
+                    <span class="tab-icon">📞</span> Calls
+                </button>
+                <button class="tab" onclick="showTab('contacts')">
+                    <span class="tab-icon">📇</span> Contacts
+                </button>
+                <button class="tab" onclick="showTab('notifications')">
+                    <span class="tab-icon">🔔</span> Notifications
+                </button>
+                <button class="tab" onclick="showTab('control')">
+                    <span class="tab-icon">🎮</span> Control
+                </button>
+                <button class="tab" onclick="showTab('camera')">
+                    <span class="tab-icon">📷</span> Camera
+                </button>
+                <button class="tab" onclick="showTab('gallery')">
+                    <span class="tab-icon">🖼️</span> Gallery
+                </button>
+                <button class="tab" onclick="showTab('info')">
+                    <span class="tab-icon">📊</span> Device Info
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Messages Tab -->
+                <div class="tab-panel active" id="messages-panel">
+                    <div class="panel-header">
+                        <h2>📨 SMS Messages</h2>
+                        <button class="btn btn-secondary" onclick="refreshMessages()">
+                            🔄 Refresh
+                        </button>
+                    </div>
+
+                    <div class="message-list" id="message-list">
+                        <div class="empty-state">
+                            <p>No messages yet. Connect your phone to view SMS.</p>
+                        </div>
+                    </div>
+
+                    <div class="send-box">
+                        <h3>Send Message</h3>
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="sms-number" placeholder="+94 71 234 5678">
+                        </div>
+                        <div class="input-group">
+                            <label>Message</label>
+                            <textarea id="sms-message" rows="3" placeholder="Type your message..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="sendSMS()">
+                            📤 Send Message
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Calls Tab -->
+                <div class="tab-panel" id="calls-panel">
+                    <div class="panel-header">
+                        <h2>📞 Call Controls</h2>
+                    </div>
+
+                    <div class="call-controls">
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="call-number" placeholder="+94 71 234 5678">
+                        </div>
+                        <button class="btn btn-success btn-large" onclick="makeCall()">
+                            📞 Make Call
+                        </button>
+
+                        <div class="button-grid">
+                            <button class="btn btn-success" onclick="answerCall()">
+                                ✅ Answer Call
+                            </button>
+                            <button class="btn btn-danger" onclick="endCall()">
+                                ❌ End Call
+                            </button>
+                        </div>
+
+                        <div class="dial-pad">
+                            <h3>Quick Dial</h3>
+                            <div class="keypad">
+                                <button class="key" onclick="addToDialNumber('1')">1</button>
+                                <button class="key" onclick="addToDialNumber('2')">2</button>
+                                <button class="key" onclick="addToDialNumber('3')">3</button>
+                                <button class="key" onclick="addToDialNumber('4')">4</button>
+                                <button class="key" onclick="addToDialNumber('5')">5</button>
+                                <button class="key" onclick="addToDialNumber('6')">6</button>
+                                <button class="key" onclick="addToDialNumber('7')">7</button>
+                                <button class="key" onclick="addToDialNumber('8')">8</button>
+                                <button class="key" onclick="addToDialNumber('9')">9</button>
+                                <button class="key" onclick="addToDialNumber('*')">*</button>
+                                <button class="key" onclick="addToDialNumber('0')">0</button>
+                                <button class="key" onclick="addToDialNumber('#')">#</button>
+                            </div>
+                        </div>
+
+                        <!-- Call History -->
+                        <div class="panel-section" style="margin-top: 32px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                <h3>📜 Recent Calls</h3>
+                                <button class="btn btn-secondary" onclick="refreshCallHistory()">
+                                    🔄 Refresh
+                                </button>
+                            </div>
+                            <div class="call-history-list" id="call-history-list">
+                                <div class="empty-state">
+                                    <p>Connect your phone to view call history</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contacts Tab -->
+                <div class="tab-panel" id="contacts-panel">
+                    <div class="panel-header">
+                        <h2>📇 Contacts</h2>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="refreshContacts()">
+                                🔄 Refresh
+                            </button>
+                            <button class="btn btn-primary" onclick="exportContacts()">
+                                📥 Export CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="contact-list" id="contact-list">
+                        <div class="empty-state">
+                            <p>Connect your phone to view contacts</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Tab -->
+                <div class="tab-panel" id="notifications-panel">
+                    <div class="panel-header">
+                        <h2>🔔 Notifications</h2>
+                        <button class="btn btn-secondary" onclick="refreshNotifications()">
+                            🔄 Refresh
+                        </button>
+                    </div>
+
+                    <div class="notification-list" id="notification-list">
+                        <div class="empty-state">
+                            <p>No notifications. Connect your phone to view.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Tab -->
+                <div class="tab-panel" id="control-panel">
+                    <div class="panel-header">
+                        <h2>🎮 Phone Control</h2>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>📱 App Shortcuts</h3>
+                        <div class="app-grid">
+                            <button class="app-btn" onclick="openApp('com.whatsapp')">
+                                <span class="app-icon">💚</span>
+                                <span>WhatsApp</span>
+                            </button>
+                            <button class="app-btn" onclick="openApp('com.facebook.katana')">
+                                <span class="app-icon">📘</span>
+                                <span>Facebook</span>
+                            </button>
+                            <button class="app-btn" onclick="openApp('com.facebook.orca')">
+                                <span class="app-icon">💬</span>
+                                <span>Messenger</span>
+                            </button>
+                            <button class="app-btn" onclick="openApp('com.instagram.android')">
+                                <span class="app-icon">📷</span>
+                                <span>Instagram</span>
+                            </button>
+                            <button class="app-btn" onclick="openApp('com.android.chrome')">
+                                <span class="app-icon">🌐</span>
+                                <span>Chrome</span>
+                            </button>
+                            <button class="app-btn" onclick="openApp('com.android.settings')">
+                                <span class="app-icon">⚙️</span>
+                                <span>Settings</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>⌨️ Input Controls</h3>
+                        <div class="input-group">
+                            <label>Type Text</label>
+                            <div class="input-with-button">
+                                <input type="text" id="text-input" placeholder="Type text to send to phone">
+                                <button class="btn btn-primary" onclick="sendText()">Send</button>
+                            </div>
+                        </div>
+
+                        <div class="button-grid">
+                            <button class="btn btn-secondary" onclick="sendKey(3)">
+                                🏠 Home
+                            </button>
+                            <button class="btn btn-secondary" onclick="sendKey(4)">
+                                ⬅️ Back
+                            </button>
+                            <button class="btn btn-secondary" onclick="sendKey(187)">
+                                📱 Recent
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <button class="btn btn-primary btn-large" onclick="takeScreenshot()">
+                            📸 Take Screenshot
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Camera Tab -->
+                <div class="tab-panel" id="camera-panel">
+                    <div class="panel-header">
+                        <h2>📷 Camera</h2>
+                        <button class="btn btn-primary" onclick="openCamera()">
+                            📸 Open Camera App
+                        </button>
+                    </div>
+
+                    <div class="camera-container">
+                        <div class="camera-preview">
+                            <img id="camera-preview-img" src="" alt="Camera Preview"
+                                style="display:none; width:100%; border-radius:12px;">
+                            <div id="camera-placeholder" class="empty-state">
+                                <p>Click "Open Camera App" then "Start Preview" to see camera feed</p>
+                            </div>
+                        </div>
+
+                        <div class="camera-controls"
+                            style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+                            <button class="btn btn-success" onclick="startCameraPreview()">
+                                ▶️ Start Preview
+                            </button>
+                            <button class="btn btn-primary" onclick="captureCameraPhoto()">
+                                📸 Capture Photo
+                            </button>
+                            <button class="btn btn-danger" onclick="stopCameraPreview()">
+                                ⏹️ Stop Preview
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gallery Tab -->
+                <div class="tab-panel" id="gallery-panel">
+                    <div class="panel-header">
+                        <h2>🖼️ Gallery</h2>
+                        <button class="btn btn-secondary" onclick="refreshGallery()">
+                            🔄 Refresh
+                        </button>
+                    </div>
+
+                    <div class="gallery-grid" id="gallery-grid">
+                        <div class="empty-state">
+                            <p>Connect your phone to view photos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Device Info Tab -->
+                <div class="tab-panel" id="info-panel">
+                    <div class="panel-header">
+                        <h2>📊 Device Information</h2>
+                        <button class="btn btn-secondary" onclick="refreshDeviceInfo()">
+                            🔄 Refresh
+                        </button>
+                    </div>
+
+                    <div id="device-info-content">
+                        <div class="empty-state">
+                            <p>Connect your phone to view device information</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Connect Dialog -->
+    <div class="modal" id="connect-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Connect to Phone</h2>
+                <button class="close-btn" onclick="closeConnectDialog()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="instructions">
+                    <h4>Setup Instructions:</h4>
+                    <ol>
+                        <li>Enable <strong>USB Debugging</strong> on your phone</li>
+                        <li>Connect phone via USB</li>
+                        <li>Run: <code>adb tcpip 5555</code></li>
+                        <li>Disconnect USB</li>
+                        <li>Find phone IP: Settings → About Phone → Status</li>
+                    </ol>
+                </div>
+
+                <!-- Available Devices -->
+                <div class="input-group">
+                    <label>Available Devices</label>
+                    <button class="btn btn-secondary" style="width: 100%; margin-bottom: 10px;" onclick="scanDevices()">
+                        🔍 Scan for Devices
+                    </button>
+                    <div id="device-list" class="device-list">
+                        <div class="emptystate">
+                            <p>Click"Scan for Devices" to find available phones</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 16px 0; color: var(--text-secondary);">OR</div>
+
+                <div class="input-group">
+                    <label>Phone IP Address</label>
+                    <input type="text" id="ip-input" placeholder="192.168.1.xxx">
+                </div>
+
+                <div class="input-group">
+                    <label>Port</label>
+                    <input type="number" id="port-input" value="5555">
+                </div>
+
+                <button class="btn btn-primary btn-large" onclick="connectPhone()">
+                    Connect
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='call_history.js') }}"></script>
+    <script src="{{ url_for('static', filename='camera_gallery.js') }}"></script>
+</body>
+
+</html>
